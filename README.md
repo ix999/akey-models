@@ -36,6 +36,43 @@ it, from the second with the improved autocorrect to the one before the third bu
 The same counts, the word model's smoothed by Kneser-Ney's method, which made Akey's autocorrect change more right words
 once the next word was swiped. Kept for the one Akey build that downloads it.
 
+## AkeyLM v1 for the Snapdragon 8 Elite Gen 5's NPU
+
+`akey-lm-v1-sm8850.bin.1` … `.5`, joined in that order, are one QNN context binary: 160,133,120 bytes, SHA-256
+`44ef3c686dfd22c70b533a229bf001a72fb711b78be2d542d0b60b6456fc5ff3` (the parts' own checksums are in `SHA256SUMS`).
+
+AkeyLM v1 (`s6d_115`, a 20-layer distilled derivative of SmolLM2-135M, Apache 2.0) written as one fixed-shape tree graph
+(64 tokens in, 16 candidates out) and compiled by QAIRT 2.43.0.260128 for the Hexagon NPU V81 (SoC model 87, SM8850) at
+`w8a16` per-row `sqnr` quantization.
+
+## AkeyLM v1 for the GPU
+
+`akey-lm-v1-gpu.tflite.1` … `.3`, joined in that order, are one file: 101,255,864 bytes, SHA-256
+`9ddb22350639299f249b600de5c5dec7551e3723c946c40675ce2e71d2f56651` (the parts' own checksums are in `SHA256SUMS`).
+
+AkeyLM v1 (`s6d_115`, 20 layers) as one LiteRT graph of the NPU build's fixed shape, weight-only 8-bit quantized per row
+and run in 16-bit floats on the GPU via LiteRT (`tools/gpu/export.py`), reading its token embeddings from the matching
+AkeyLM v1 CPU file.
+
+## AkeyLM v1 for the CPU
+
+`akey-lm-v1-q8.aklm.1` … `.4`, joined in that order, are one file: 112,885,840 bytes, SHA-256
+`d6f4f9c3015eebed4bc4e788850df27b7061f294b599ef99b20f0d7047ea07ce` (the parts' own checksums are in `SHA256SUMS`).
+
+AkeyLM v1 (`s6d_115`, 20 layers) at 8 bits a weight in Akey's AKLM format (`tools/lm/lm_convert.rs`), with the same
+49,152-token byte-level BPE tokenizer.
+
+## SmolLM2-135M for the GPU
+
+`smollm2-135m-gpu.tflite.1` … `.4`, joined in that order, are one file: 137,430,640 bytes, SHA-256
+`796fd514b94683dcf857309e768a952f1c6c7a30d46b3d282c58b53eef20bd56` (the parts' own checksums are in `SHA256SUMS`).
+
+SmolLM2-135M at revision `93efa2f097d58c2a74874c7e644dbc9b0cee75a2` as one LiteRT graph of the NPU build's fixed shape, for
+a phone's GPU — the Pixel 8 Pro's first — run by Google's LiteRT, which Akey's language pack for the GPU carries: its
+weights rounded as the CPU model's are (8 bits a group of 32), then stored at 8 bits a row and read as 16-bit floats on the
+GPU; the embedding the graph reads in is the CPU model's, given it by Akey. Written by Akey's `tools/gpu/export.py`. Akey's
+builds from 2026-10-30 on download this one where the pack for the GPU is installed.
+
 ## SmolLM2-135M for the CPU
 
 `smollm2-135m-q8.aklm.1` … `.5`, joined in that order, are one file: 152,746,120 bytes, SHA-256
